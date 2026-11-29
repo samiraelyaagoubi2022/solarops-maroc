@@ -7,6 +7,10 @@ services:
       - .:/app
     ports:
       - "8888:8888"
+      - "5000:5000"
+      - "8000:8000"
+      - "8501:8501"
+    command: tail -f /dev/null
 
   dbt:
     image: xemuliam/dbt:duckdb
@@ -16,3 +20,7 @@ services:
     environment:
       - DBT_PROFILES_DIR=/app
     command: tail -f /dev/null
+    dns:
+      # <--- AJOUTE CES LIGNES
+      - 8.8.8.8
+      - 8.8.4.4
