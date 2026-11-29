@@ -1,18 +1,14 @@
-import os
-
-import mlflow.sklearn
+import joblib
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI(title="SolarOps Maroc API", description="API de prévision solaire")
 
-# MLflow où chercher les modèles dans le conteneur Docker
-os.environ["MLFLOW_TRACKING_URI"] = "file:///app/mlruns"
-
-# On charge TON modèle grâce à TON Run ID
-MODEL_URI = "models:/SolarOps_Predictor@Champion"
-model = mlflow.sklearn.load_model(MODEL_URI)
+# On charge le modèle sauvegardé en local (ultra rapide !)
+# Le fichier a été créé par ton notebook Jupyter
+MODEL_PATH = "/app/models/model.pkl"
+model = joblib.load(MODEL_PATH)
 
 # On définit le format des données d'entrée (Pydantic)
 class SolarFeatures(BaseModel):

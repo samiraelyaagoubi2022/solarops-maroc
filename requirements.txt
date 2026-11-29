@@ -16,3 +16,4 @@ fastapi
 uvicorn
 protobuf<5
 streamlit-geolocation
+evidently

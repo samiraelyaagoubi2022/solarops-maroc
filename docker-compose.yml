@@ -20,3 +20,7 @@ services:
     environment:
       - DBT_PROFILES_DIR=/app
     command: tail -f /dev/null
+    dns:
+      # <--- AJOUTE CES LIGNES
+      - 8.8.8.8
+      - 8.8.4.4
