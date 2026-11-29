@@ -1,8 +1,9 @@
 import logging
 import sys
+
 import pandas as pd
-from evidently.report import Report
 from evidently.metric_preset import DataDriftPreset
+from evidently.report import Report
 
 # Configuration du logging professionnel
 logging.basicConfig(
