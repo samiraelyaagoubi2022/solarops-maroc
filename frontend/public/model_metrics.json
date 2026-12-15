@@ -1,0 +1,29 @@
+{
+    "champion": {
+        "version": "v1",
+        "alias": "Champion",
+        "maeKw": 13.12,
+        "rmseKw": 31.87,
+        "skillScore": 0.4528,
+        "date": "2026-12-15"
+    },
+    "baseline": {
+        "name": "Comme hier (référence)",
+        "maeKw": 23.98
+    },
+    "training": {
+        "algorithm": "Random Forest",
+        "trees": 100,
+        "depth": 10,
+        "features": 16,
+        "trainPeriod": "2015 - 2023",
+        "testPeriod": "2024",
+        "cities": 38
+    },
+    "drift": {
+        "status": "Aucune alerte",
+        "variablesDrifted": 0,
+        "totalVariables": 5,
+        "threshold": 10
+    }
+}

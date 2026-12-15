@@ -276,7 +276,7 @@ with tab_prev:
         st.caption(f"{res['ville']} · Mois {res['month']} · calculé à {res['time']}")
 
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric(f"Production (maintenant)", f"{pred:,.1f} kW")
+        c1.metric("Production (maintenant)", f"{pred:,.1f} kW")
         c2.metric("Taux de charge", f"{yield_pct:.1f} %")
         c3.metric("Énergie sur la journée", f"{energy:,.0f} kWh")
         c4.metric("Pic de production", f"{max(curve):,.0f} kW", f"à {peak_h}h", delta_color="off")

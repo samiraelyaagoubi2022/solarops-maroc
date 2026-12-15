@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id         String      @id @default(cuid())
+  name       String
+  email      String      @unique
+  password   String
+  createdAt  DateTime    @default(now())
+  plant      Plant?
+  appliances Appliance[]
+  maintenanceLogs MaintenanceLog[]
+  alerts     Alert[]          // <-- AJOUT
+}
+
+model Plant {
+  id                  String     @id @default(cuid())
+  userId              String     @unique
+  user                User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                String     @default("Ma centrale")
+  type                String     @default("maison")
+  city                String     @default("Tanger")
+  latitude            Float      @default(35.7595)
+  longitude           Float      @default(-5.8340)
+  capacityKwc         Float      @default(3)
+  priceKwh            Float      @default(1.2)
+  dailyConsumptionKwh Float      @default(12)
+  installCost         Float?
+  remindersEnabled    Boolean    @default(true)   
+  updatedAt           DateTime   @updatedAt
+  forecasts           Forecast[]
+  alerts              Alert[]
+}
+model Alert {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plantId   String
+  plant     Plant     @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  day       String    // YYYY-MM-DD (jour de génération)
+  level     String    // "warning" | "info" | "success"
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([plantId, day, title])
+  @@index([plantId, day])
+  @@index([userId])
+}
+
+model Forecast {
+  id              String   @id @default(cuid())
+  plantId         String
+  plant           Plant    @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  day             String
+  predictedPerKwc Float
+  actualPerKwc    Float?
+  createdAt       DateTime @default(now())
+
+  @@unique([plantId, day])
+}
+
+model Appliance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  power     Float
+  duration  Float
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+model MaintenanceLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @default(now())
+  action    String   // "Nettoyage", "Contrôle visuel", "Réparation"
+  note      String?  // ex: "Après épisode de sable"
+
+  @@index([userId])
+}

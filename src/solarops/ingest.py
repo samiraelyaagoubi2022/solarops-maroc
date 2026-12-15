@@ -33,7 +33,9 @@ EXPECTED_KEYS = set(COLUMNS)
 RETRIES = 4
 # Fenêtre fixe par défaut : mêmes données à chaque exécution (reproductibilité)
 DEFAULT_START_YEAR = 2015
-# NOUVEAU : On met à jour la date de fin (aujourd'hui ou hier pour laisser le temps à l'API)
+# NOUVEAU : On met à jour la date de fin
+# (aujourd'hui ou hier pour laisser le temps à l'API)
+
 DEFAULT_END_DATE = "2026-11-26" 
 
 
@@ -144,7 +146,8 @@ def main(argv=None):
             year_is_complete = end == f"{year}-12-31"
             
             # Si l'année est complète et existe, on ignore.
-            # Si c'est l'année en cours (2026), on la retélécharge toujours pour avoir les nouvelles données.
+           # Si c'est l'année en cours (2026), on la retélécharge toujours
+           # pour avoir les nouvelles données.
             if year_is_complete and path.exists() and not args.force:
                 logger.info("%s %d : déjà présent, ignoré", name, year)
                 continue

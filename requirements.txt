@@ -17,3 +17,4 @@ uvicorn
 protobuf<5
 streamlit-geolocation
 evidently
+prometheus-fastapi-instrumentator

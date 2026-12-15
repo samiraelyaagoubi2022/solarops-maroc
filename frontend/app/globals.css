@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --brand-orange: #f97316;
+  --brand-orange-hover: #ea580c;
+  --brand-dark: #0f172a;
+  --brand-bg: #f8fafc;
+}
+
+html,
+body {
+  background-color: var(--brand-bg);
+  color: var(--brand-dark);
+}
+
+/* Focus uniforme */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand-orange);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
