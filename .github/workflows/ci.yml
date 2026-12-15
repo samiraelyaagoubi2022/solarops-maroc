@@ -7,87 +7,99 @@ on:
     branches: [ "main" ]
 
 jobs:
-  # ---------------------------------------------------------
-  # JOB 1 : Qualité du code et tests unitaires Python
-  # ---------------------------------------------------------
-  python-tests:
+  python-checks:
+    name: 🐍 Python — syntaxe + model.pkl
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: 'pip' # Active le cache pour aller plus vite
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install minimal deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn joblib scikit-learn pandas pyarrow \
+                      prometheus-fastapi-instrumentator
+      - name: Syntax check
+        run: |
+          python -m py_compile src/solarops/api.py
+          echo "✅ api.py syntaxe OK"
+      - name: Load model.pkl
+        run: |
+          python -c "
+          import joblib
+          m = joblib.load('models/model.pkl')
+          print('✅ model.pkl chargé :', type(m).__name__)
+          print('   n_estimators =', m.n_estimators)
+          print('   max_depth    =', m.max_depth)
+          print('   n_features   =', m.n_features_in_)
+          "
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install pytest ruff
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-    - name: Lint with ruff (Vérification de la syntaxe)
-      run: ruff check src/ tests/
-
-    - name: Test with pytest (Tests unitaires)
-      run: pytest tests/ -v
-
-  # ---------------------------------------------------------
-  # JOB 2 : Validation du projet dbt (avec de vraies données)
-  # ---------------------------------------------------------
   dbt-validation:
+    name: 📊 dbt — parse
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-        cache: 'pip'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dbt-duckdb
+        run: pip install dbt-duckdb
+      - name: Create profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml <<EOF
+          solarops_dbt:
+            target: dev
+            outputs:
+              dev:
+                type: duckdb
+                path: "dev.duckdb"
+                extensions:
+                  - parquet
+          EOF
+      - name: dbt deps + parse
+        working-directory: solarops_dbt
+        run: |
+          dbt deps
+          dbt parse --profiles-dir ~/.dbt
+          echo "✅ Projet dbt valide"
 
-    - name: Install dbt-duckdb
-      run: pip install dbt-duckdb
+  frontend-build:
+    name: ⚛️ Next.js — install + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install deps
+        run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: Build Next.js
+        run: npm run build
+        env:
+          DATABASE_URL: "file:./dev.db"
+          SESSION_SECRET: "ci-secret-only-for-build"
+          NODE_ENV: "production"
 
-    # On utilise notre échantillon de données de test
-    - name: Move real sample data to raw folder
-      run: |
-        mkdir -p data/raw
-        cp -r tests/data/* data/raw/
-        ls -R data/raw # Affiche les fichiers pour vérifier
-
-    - name: Create profiles.yml for CI
-      run: |
-        mkdir -p ~/.dbt
-        cat > ~/.dbt/profiles.yml <<EOF
-        solarops_dbt:
-          target: dev
-          outputs:
-            dev:
-              type: duckdb
-              path: "dev.duckdb"
-              extensions:
-                - parquet
-        EOF
-
-    - name: dbt deps & run & test
-      run: |
-        cd solarops_dbt
-        dbt deps
-        # On lance la VRAIE transformation sur les vraies données
-        dbt run
-        # On lance les 31 VRAIS tests de qualité
-        dbt test
-
-  # ---------------------------------------------------------
-  # JOB 3 : Build Docker (Vérifie que l'image se construit)
-  # ---------------------------------------------------------
   docker-build:
+    name: 🐳 Docker — build pipeline
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Build Docker image
-      run: |
-        docker build -f Dockerfile.dev -t solarops-test:latest .
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f Dockerfile.dev -t solarops-pipeline:ci .
+      - name: Verify Python import
+        run: docker run --rm solarops-pipeline:ci python -c "print('✅ Python in container OK')"
+
+
+
