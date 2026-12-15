@@ -10,7 +10,15 @@ services:
       - "5000:5000"
       - "8000:8000"
       - "8501:8501"
-    command: tail -f /dev/null
+    # Uvicorn au premier plan : si l'API crashe, le conteneur s'arrête et on voit l'erreur dans les logs
+    command: uvicorn solarops.api:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   dbt:
     image: xemuliam/dbt:duckdb
@@ -21,6 +29,29 @@ services:
       - DBT_PROFILES_DIR=/app
     command: tail -f /dev/null
     dns:
-      # <--- AJOUTE CES LIGNES
       - 8.8.8.8
       - 8.8.4.4
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      pipeline:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  grafana_data:

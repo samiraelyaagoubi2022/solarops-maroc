@@ -1,27 +1,57 @@
-# Python
+# ─── Python ───
 __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
 .ruff_cache/
 
-# Données et artefacts générés (ne vont pas dans Git)
+# ─── Data / artefacts générés ───
 data/raw/
+data/processed/
+data/staging/
 *.duckdb
 *.duckdb.wal
+*.parquet
 mlruns/
 mlflow.db
 models/*.joblib
 
-# Secrets
+# ─── Secrets ───
 .env
+.env.*
+.env.local
+.env.*.local
 
+# ─── Logs / config locale ───
 logs/
 .user.yml
 
-# Jupyter Notebook checkpoints
+# ─── Jupyter ───
 .ipynb_checkpoints/
 **/.ipynb_checkpoints/
 
-# Dossier système
+# ─── Node / Next.js (FRONTEND) ───
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# ─── Bases de données locales ───
+*.db
+*.sqlite
+*.sqlite3
+prisma/dev.db
+frontend/prisma/dev.db
+frontend/prisma/*.db
+
+# ─── IDE / OS ───
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
 .Trash-0/
